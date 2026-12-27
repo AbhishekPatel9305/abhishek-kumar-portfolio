@@ -904,7 +904,7 @@ export function App() {
                   key={cert.title}
                   className="ledger-row grid grid-cols-1 gap-2 px-1 py-3 sm:grid-cols-[96px_1fr_auto] sm:items-center sm:gap-4"
                 >
-                  <span className="hidden font-mono-tech text-[11px]" style={{ color: "var(--text-3)" }}>
+                  <span className="hidden font-mono-tech text-[11px] sm:block" style={{ color: "var(--text-3)" }}>
                     {cert.date}
                   </span>
                   <div className="min-w-0">

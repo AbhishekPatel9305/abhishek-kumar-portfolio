@@ -165,7 +165,7 @@ export function LiveModelSandbox() {
           </h3>
         </div>
 
-        <div className="flex shrink-0" style={{ border: "1px solid var(--rule-strong)" }}>
+        <div className="flex shrink-0 self-start sm:self-auto" style={{ border: "1px solid var(--rule-strong)" }}>
           <button
             type="button"
             onClick={() => setTab("ml")}
