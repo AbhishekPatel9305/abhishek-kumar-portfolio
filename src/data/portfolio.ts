@@ -82,7 +82,15 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
   },
 ];
 
-export const MORE_PROJECTS = [
+export interface CompactProjectItem {
+  title: string;
+  note: string;
+  tags: string[];
+  github: string;
+  live?: string;
+}
+
+export const MORE_PROJECTS: CompactProjectItem[] = [
   {
     title: "GPT-2 Custom Voice Fine-Tuning",
     note: "Generative AI experiment fine-tuning GPT-2 for custom fairy-tale narrative generation.",
