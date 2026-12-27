@@ -200,7 +200,10 @@ export function CommandPalette({
           <Search className="h-4 w-4 shrink-0" style={{ color: "var(--text-muted)" }} />
           <input
             ref={inputRef}
+            id="command-palette-search"
+            name="command-palette-search"
             type="text"
+            autoComplete="off"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);

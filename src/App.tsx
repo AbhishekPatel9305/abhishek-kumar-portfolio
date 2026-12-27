@@ -24,25 +24,25 @@ import {
 
 const PIPELINE_STEPS: Record<string, string[]> = {
   "Fake Profile Detection System": [
-    "Public Counts / API",
-    "10 Ratios (No lang bias)",
-    "5-Model CV Benchmark",
-    "Random Forest (0.9947 F1)",
-    "Streamlit + Offline MV3 JS",
+    "Public APIs",
+    "10 Ratios (Debiased)",
+    "5-Model CV",
+    "RF · 0.9947 F1",
+    "Streamlit + MV3 JS",
   ],
   "Smart City Public Feedback Analysis": [
     "EN / Hinglish / Hindi",
     "Negation Sentiment",
-    "Dept + P1–P4 SLA",
-    "TF-IDF / NMF + Dupes",
-    "Report + Gemini / OpenAI",
+    "P1–P4 SLA",
+    "NMF + Dupes",
+    "Briefing / LLM",
   ],
   "Law Guide India": [
-    "Indian Law Taxonomy",
-    "Structured Categories",
-    "Client-Side Navigation",
-    "Accessible Responsive UI",
-    "Vercel Edge Deploy",
+    "Law Taxonomy",
+    "10+ Categories",
+    "Client Routing",
+    "Accessible UI",
+    "Vercel Edge",
   ],
 };
 
@@ -424,7 +424,7 @@ export function App() {
                           {pipeline.map((step, i) => (
                             <div key={step} className="flex items-center gap-1.5">
                               <span
-                                className="rounded border px-2.5 py-1 font-mono-tech text-[10.5px]"
+                                className="whitespace-nowrap rounded border px-2 py-0.5 font-mono-tech text-[10px]"
                                 style={{
                                   borderColor: "var(--border)",
                                   backgroundColor: "var(--surface)",
@@ -539,14 +539,14 @@ export function App() {
 
         {/* Certifications Ledger */}
         <section id="certifications" className="border-b py-16 sm:py-20" style={{ borderColor: "var(--border)" }}>
-          <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
+          <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="min-w-0">
               <h2 className="text-sm font-medium tracking-tight">Certifications</h2>
               <p className="mt-1 text-[13px]" style={{ color: "var(--text-muted)" }}>
                 10 verified credentials — Oracle, AlgoUniversity, Coursera, Infosys &amp; freeCodeCamp.
               </p>
             </div>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex shrink-0 flex-wrap gap-1.5 md:flex-nowrap">
               {CERT_TABS.map((tab) => {
                 const active = certTab === tab;
                 return (
@@ -554,7 +554,7 @@ export function App() {
                     key={tab}
                     type="button"
                     onClick={() => setCertTab(tab)}
-                    className="rounded-md px-2.5 py-1 text-[11.5px] font-medium transition-colors"
+                    className="whitespace-nowrap rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors"
                     style={{
                       backgroundColor: active ? "var(--inv-bg)" : "transparent",
                       color: active ? "var(--inv-text)" : "var(--text-secondary)",
@@ -628,14 +628,14 @@ export function App() {
                 <div className="space-y-5">
                   {EDUCATION.map((edu) => (
                     <div key={edu.school + edu.degree}>
-                      <div className="flex items-baseline justify-between gap-4">
-                        <h3 className="text-[14px] font-medium">{edu.school}</h3>
-                        <span className="shrink-0 font-mono-tech text-[10.5px]" style={{ color: "var(--text-muted)" }}>
+                      <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                        <h3 className="text-[14px] font-medium leading-snug">{edu.school}</h3>
+                        <span className="shrink-0 whitespace-nowrap font-mono-tech text-[10.5px]" style={{ color: "var(--text-muted)" }}>
                           {edu.period}
                         </span>
                       </div>
                       <p className="mt-0.5 text-[13px]" style={{ color: "var(--text-secondary)" }}>
-                        {edu.degree} · {edu.score}
+                        {edu.degree} · <span className="whitespace-nowrap">{edu.score}</span>
                       </p>
                     </div>
                   ))}
