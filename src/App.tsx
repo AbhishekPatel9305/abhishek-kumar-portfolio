@@ -7,6 +7,7 @@ import {
   ExternalLink,
   FileText,
   GraduationCap,
+  Linkedin,
   Mail,
   MapPin,
   Menu,
@@ -17,7 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { SiGithub, SiLinkedin } from "react-icons/si";
+import { SiGithub } from "react-icons/si";
 import {
   ACHIEVEMENTS,
   CERTIFICATIONS,
@@ -290,7 +291,7 @@ export function App() {
                   <SiGithub className="h-4 w-4" /> GitHub
                 </a>
                 <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:opacity-80">
-                  <SiLinkedin className="h-4 w-4" /> LinkedIn
+                  <Linkedin className="h-4 w-4" /> LinkedIn
                 </a>
                 <a href={`mailto:${PROFILE.email}`} className="inline-flex items-center gap-1.5 hover:opacity-80">
                   <Mail className="h-4 w-4" /> Email
@@ -700,7 +701,7 @@ export function App() {
                 { label: "Email", value: PROFILE.email, href: `mailto:${PROFILE.email}`, Icon: Mail },
                 { label: "Phone", value: PROFILE.phone, href: PROFILE.phoneHref, Icon: Phone },
                 { label: "GitHub", value: "@AbhishekPatel9305", href: PROFILE.github, Icon: SiGithub },
-                { label: "LinkedIn", value: "in/abhishekkumar9305", href: PROFILE.linkedin, Icon: SiLinkedin },
+                { label: "LinkedIn", value: "in/abhishekkumar9305", href: PROFILE.linkedin, Icon: Linkedin },
               ].map(({ label, value, href, Icon }) => (
                 <a
                   key={label}
