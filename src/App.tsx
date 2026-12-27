@@ -1,24 +1,15 @@
 import {
   ArrowUpRight,
-  Award,
-  BookOpen,
-  Code2,
+  Check,
+  ChevronDown,
+  Copy,
   Download,
-  ExternalLink,
-  FileText,
-  GraduationCap,
-  Linkedin,
-  Mail,
-  MapPin,
-  Menu,
   Moon,
-  Phone,
+  Search,
   Sun,
-  Trophy,
-  X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { SiGithub } from "react-icons/si";
+import { useCallback, useEffect, useState } from "react";
+import { CommandPalette } from "./components/CommandPalette";
 import {
   ACHIEVEMENTS,
   CERTIFICATIONS,
@@ -31,540 +22,583 @@ import {
   TRAINING,
 } from "./data/portfolio";
 
-const NAV_ITEMS = [
-  { label: "Projects", href: "#projects" },
-  { label: "Skills", href: "#skills" },
-  { label: "Certifications", href: "#certifications" },
-  { label: "Education", href: "#education" },
-  { label: "Contact", href: "#contact" },
-];
+const PIPELINE_STEPS: Record<string, string[]> = {
+  "Fake Profile Detection System": [
+    "Public Counts / API",
+    "10 Ratios (No lang bias)",
+    "5-Model CV Benchmark",
+    "Random Forest (0.9947 F1)",
+    "Streamlit + Offline MV3 JS",
+  ],
+  "Smart City Public Feedback Analysis": [
+    "EN / Hinglish / Hindi",
+    "Negation Sentiment",
+    "Dept + P1–P4 SLA",
+    "TF-IDF / NMF + Dupes",
+    "Report + Gemini / OpenAI",
+  ],
+  "Law Guide India": [
+    "Indian Law Taxonomy",
+    "Structured Categories",
+    "Client-Side Navigation",
+    "Accessible Responsive UI",
+    "Vercel Edge Deploy",
+  ],
+};
 
-const CERT_FILTERS: Array<"All" | CertCategory> = [
-  "All",
-  "Oracle & Cloud",
-  "AI & Algorithms",
-  "Networking & Web",
-];
+const PROJECT_SPECS: Record<string, Array<{ label: string; value: string }>> = {
+  "Fake Profile Detection System": [
+    { label: "Metric", value: "0.9947 CV F1 · 0.9999 AUC" },
+    { label: "Audit", value: "Removed 29.1% lang bias" },
+    { label: "Parity", value: "0.000000 JS vs sklearn" },
+    { label: "CI", value: "14/14 pytest passing" },
+  ],
+  "Smart City Public Feedback Analysis": [
+    { label: "Languages", value: "EN · Hinglish · Hindi" },
+    { label: "Triage", value: "8 depts · P1–P4 SLA" },
+    { label: "NLP", value: "TF-IDF + NMF + cosine" },
+    { label: "CI", value: "12/12 pytest passing" },
+  ],
+  "Law Guide India": [
+    { label: "Coverage", value: "10+ Indian law domains" },
+    { label: "Runtime", value: "100% client-side static" },
+    { label: "Host", value: "Vercel global edge" },
+    { label: "Focus", value: "Zero-latency readability" },
+  ],
+};
 
 function useTheme() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
 
   useEffect(() => {
     const saved = localStorage.getItem("portfolio-theme");
-    const initial: "dark" | "light" = saved === "light" ? "light" : "dark";
-    setTheme(initial);
-    document.documentElement.setAttribute("data-theme", initial);
+    const next: "dark" | "light" = saved === "light" ? "light" : "dark";
+    setTheme(next);
+    document.documentElement.setAttribute("data-theme", next);
   }, []);
 
-  const toggle = () => {
+  const toggle = useCallback(() => {
     setTheme((prev) => {
       const next = prev === "dark" ? "light" : "dark";
       localStorage.setItem("portfolio-theme", next);
       document.documentElement.setAttribute("data-theme", next);
       return next;
     });
-  };
+  }, []);
 
   return { theme, toggle };
 }
 
-function SectionHeader({
-  eyebrow,
-  title,
-  subtitle,
-}: {
-  eyebrow: string;
-  title: string;
-  subtitle?: string;
-}) {
-  return (
-    <div className="mb-8">
-      <p
-        className="font-mono-label mb-2 text-xs font-semibold uppercase tracking-widest"
-        style={{ color: "var(--primary)" }}
-      >
-        {eyebrow}
-      </p>
-      <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h2>
-      {subtitle && (
-        <p className="mt-2 max-w-2xl text-sm sm:text-base" style={{ color: "var(--muted)" }}>
-          {subtitle}
-        </p>
-      )}
-    </div>
-  );
+function useIstClock() {
+  const [time, setTime] = useState("");
+  useEffect(() => {
+    const update = () => {
+      try {
+        setTime(
+          new Intl.DateTimeFormat("en-IN", {
+            timeZone: "Asia/Kolkata",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false,
+          }).format(new Date()),
+        );
+      } catch {
+        setTime("");
+      }
+    };
+    update();
+    const id = window.setInterval(update, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  return time;
 }
+
+const CERT_TABS: Array<"All" | CertCategory> = [
+  "All",
+  "Oracle & Cloud",
+  "AI & Algorithms",
+  "Networking & Web",
+];
 
 export function App() {
   const { theme, toggle } = useTheme();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [certFilter, setCertFilter] = useState<"All" | CertCategory>("All");
-  const [msgName, setMsgName] = useState("");
-  const [msgBody, setMsgBody] = useState("");
+  const istTime = useIstClock();
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [expandedProject, setExpandedProject] = useState<string | null>(
+    FEATURED_PROJECTS[0].title,
+  );
+  const [certTab, setCertTab] = useState<"All" | CertCategory>("All");
 
-  const visibleCerts =
-    certFilter === "All"
+  const copyEmail = useCallback(() => {
+    navigator.clipboard?.writeText(PROFILE.email).catch(() => {});
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCmdOpen((o) => !o);
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      const inField =
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable);
+      if (inField || e.metaKey || e.ctrlKey || e.altKey || cmdOpen) return;
+      const idx = Number(e.key) - 1;
+      if (idx >= 0 && idx < FEATURED_PROJECTS.length && ["1", "2", "3"].includes(e.key)) {
+        setExpandedProject(FEATURED_PROJECTS[idx].title);
+        document.getElementById("work")?.scrollIntoView({ behavior: "smooth" });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [cmdOpen]);
+
+  const filteredCerts =
+    certTab === "All"
       ? CERTIFICATIONS
-      : CERTIFICATIONS.filter((c) => c.category === certFilter);
-
-  const mailtoHref = `mailto:${PROFILE.email}?subject=${encodeURIComponent(
-    `Portfolio inquiry from ${msgName || "Visitor"}`,
-  )}&body=${encodeURIComponent(msgBody || "Hi Abhishek,")}`;
+      : CERTIFICATIONS.filter((c) => c.category === certTab);
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: "var(--bg)", color: "var(--text)" }}>
-      {/* Sticky Navbar */}
+      <CommandPalette
+        open={cmdOpen}
+        onClose={() => setCmdOpen(false)}
+        onToggleTheme={toggle}
+        onCopyEmail={copyEmail}
+        emailCopied={copied}
+        theme={theme}
+      />
+
+      {/* Minimal Top Bar */}
       <header
-        className="sticky top-0 z-40 backdrop-blur-md"
+        className="sticky top-0 z-40 border-b backdrop-blur-md"
         style={{
+          borderColor: "var(--border)",
           backgroundColor: "color-mix(in srgb, var(--bg) 82%, transparent)",
-          borderBottom: "1px solid var(--border)",
         }}
       >
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <a href="#top" className="flex items-center gap-2 font-semibold tracking-tight">
-            <span
-              className="flex h-8 w-8 items-center justify-center rounded-lg font-mono-label text-xs font-bold"
-              style={{
-                backgroundColor: "var(--primary-soft)",
-                color: "var(--primary)",
-                border: "1px solid color-mix(in srgb, var(--primary) 35%, transparent)",
-              }}
-            >
-              AK
-            </span>
-            <span>{PROFILE.name}</span>
+        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-5 sm:px-8">
+          <a href="#top" className="text-sm font-medium tracking-tight">
+            Abhishek Kumar
           </a>
 
-          <nav className="hidden items-center gap-6 md:flex">
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="text-sm font-medium transition-opacity hover:opacity-100"
-                style={{ color: "var(--muted)" }}
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
+          <div className="flex items-center gap-4 sm:gap-6">
+            <nav className="hidden items-center gap-5 text-[13px] sm:flex">
+              <a href="#work" className="nav-link">Work</a>
+              <a href="#certifications" className="nav-link">Credentials</a>
+              <a href="#background" className="nav-link">Background</a>
+            </nav>
 
-          <div className="flex items-center gap-2">
-            <a
-              href={PROFILE.resumePdf}
-              target="_blank"
-              rel="noreferrer"
-              className="hidden items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold sm:inline-flex"
-              style={{
-                backgroundColor: "var(--surface-elevated)",
-                border: "1px solid var(--border)",
-                color: "var(--text)",
-              }}
+            <button
+              type="button"
+              onClick={() => setCmdOpen(true)}
+              aria-label="Open command palette"
+              className="btn-outline inline-flex items-center gap-2 rounded-md px-2.5 py-1 font-mono-tech text-[11px]"
             >
-              <Download className="h-3.5 w-3.5" />
-              Resume
-            </a>
+              <Search className="h-3 w-3" />
+              <span className="hidden sm:inline">Search</span>
+              <kbd className="rounded px-1 text-[10px]" style={{ backgroundColor: "var(--surface-hover)" }}>
+                ⌘K
+              </kbd>
+            </button>
+
             <button
               type="button"
               onClick={toggle}
-              aria-label="Toggle color theme"
-              className="flex h-9 w-9 items-center justify-center rounded-lg"
-              style={{
-                backgroundColor: "var(--surface-elevated)",
-                border: "1px solid var(--border)",
-                color: "var(--text)",
-              }}
+              aria-label="Toggle theme"
+              className="btn-outline flex h-7 w-7 items-center justify-center rounded-md"
             >
-              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
-            <button
-              type="button"
-              onClick={() => setMenuOpen((o) => !o)}
-              aria-label="Toggle navigation menu"
-              className="flex h-9 w-9 items-center justify-center rounded-lg md:hidden"
-              style={{
-                backgroundColor: "var(--surface-elevated)",
-                border: "1px solid var(--border)",
-                color: "var(--text)",
-              }}
-            >
-              {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
             </button>
           </div>
         </div>
+      </header>
 
-        {menuOpen && (
-          <div
-            className="border-t px-4 py-3 md:hidden"
-            style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
-          >
-            <div className="flex flex-col gap-2">
-              {NAV_ITEMS.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMenuOpen(false)}
-                  className="rounded-lg px-3 py-2 text-sm font-medium"
-                  style={{ color: "var(--text)" }}
-                >
-                  {item.label}
-                </a>
-              ))}
+      <main id="top" className="mx-auto max-w-4xl px-5 sm:px-8">
+        {/* Editorial Hero */}
+        <section className="relative grid gap-10 border-b py-16 sm:grid-cols-[1fr_208px] sm:items-end sm:py-24" style={{ borderColor: "var(--border)" }}>
+          <div className="draft-grid pointer-events-none absolute inset-0 -z-0" aria-hidden="true" />
+          <div className="relative z-10">
+            <div
+              className="enter mb-6 inline-flex items-center gap-2 font-mono-tech text-[11.5px]"
+              style={{ color: "var(--text-secondary)" }}
+            >
+              <span
+                className="live-dot h-1.5 w-1.5 rounded-full"
+                style={{ backgroundColor: "var(--signal)" }}
+              />
+              <span>Jalandhar, India</span>
+              {istTime && (
+                <>
+                  <span style={{ color: "var(--text-muted)" }}>·</span>
+                  <span style={{ color: "var(--text-muted)" }}>{istTime} IST</span>
+                </>
+              )}
+            </div>
+
+            <h1 className="enter text-4xl font-medium leading-[1.08] tracking-[-0.035em] sm:text-[54px]">
+              Abhishek Kumar
+              <span className="block font-serif-accent text-[44px] font-normal italic tracking-normal sm:text-[62px]" style={{ color: "var(--text-secondary)" }}>
+                AI &amp; ML Engineer
+              </span>
+            </h1>
+
+            <p
+              className="enter-2 mt-6 max-w-lg text-[15px] leading-[1.65]"
+              style={{ color: "var(--text-secondary)" }}
+            >
+              Building end-to-end machine learning and NLP software that survives real users —
+              bias-audited models, explainable interfaces, automated tests, and zero-bloat deployments.
+            </p>
+
+            <div className="enter-3 mt-8 flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={copyEmail}
+                className="inline-flex items-center gap-2 rounded-md px-4 py-2 text-[13px] font-medium transition-opacity hover:opacity-85"
+                style={{ backgroundColor: "var(--inv-bg)", color: "var(--inv-text)" }}
+              >
+                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? "Email copied" : PROFILE.email}
+              </button>
+
               <a
                 href={PROFILE.resumePdf}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold"
-                style={{ color: "var(--primary)" }}
+                className="btn-outline inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-[13px] font-medium"
               >
-                <Download className="h-4 w-4" />
-                Download Resume
+                <Download className="h-3.5 w-3.5" />
+                Resume
+              </a>
+
+              <a
+                href={PROFILE.github}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 px-2.5 py-2 text-[13px] font-medium transition-opacity hover:opacity-70"
+                style={{ color: "var(--text-secondary)" }}
+              >
+                GitHub <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+
+              <a
+                href={PROFILE.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 px-2.5 py-2 text-[13px] font-medium transition-opacity hover:opacity-70"
+                style={{ color: "var(--text-secondary)" }}
+              >
+                LinkedIn <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             </div>
           </div>
-        )}
-      </header>
 
-      <main id="top">
-        {/* Hero */}
-        <section className="hero-grid-bg relative overflow-hidden border-b" style={{ borderColor: "var(--border)" }}>
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-[1.35fr_0.65fr] md:py-24">
-            <div className="animate-fade-up">
-              <div
-                className="mb-5 inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono-label text-xs font-medium"
-                style={{
-                  backgroundColor: "var(--surface)",
-                  border: "1px solid var(--border)",
-                  color: "var(--muted)",
-                }}
-              >
-                <span
-                  className="h-2 w-2 rounded-full"
-                  style={{ backgroundColor: "var(--primary)" }}
-                />
-                {PROFILE.handle}
-              </div>
-
-              <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
-                {PROFILE.name}
-              </h1>
-              <p
-                className="mt-3 text-lg font-medium sm:text-xl"
-                style={{ color: "var(--primary)" }}
-              >
-                {PROFILE.role}
-              </p>
-              <p
-                className="mt-4 max-w-xl text-sm leading-relaxed sm:text-base"
-                style={{ color: "var(--muted)" }}
-              >
-                {PROFILE.summary}
-              </p>
-
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <a
-                  href="#projects"
-                  className="inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-                  style={{ backgroundColor: "var(--accent)" }}
-                >
-                  View Projects
-                  <ArrowUpRight className="h-4 w-4" />
-                </a>
-                <a
-                  href={PROFILE.resumePdf}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors"
-                  style={{
-                    backgroundColor: "var(--surface)",
-                    border: "1px solid var(--border)",
-                    color: "var(--text)",
-                  }}
-                >
-                  <Download className="h-4 w-4" />
-                  Download Resume
-                </a>
-              </div>
-
-              <div className="mt-6 flex flex-wrap items-center gap-4 text-sm" style={{ color: "var(--muted)" }}>
-                <a href={PROFILE.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:opacity-80">
-                  <SiGithub className="h-4 w-4" /> GitHub
-                </a>
-                <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:opacity-80">
-                  <Linkedin className="h-4 w-4" /> LinkedIn
-                </a>
-                <a href={`mailto:${PROFILE.email}`} className="inline-flex items-center gap-1.5 hover:opacity-80">
-                  <Mail className="h-4 w-4" /> Email
-                </a>
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-4 w-4" /> {PROFILE.location}
-                </span>
-              </div>
+          <div className="enter-2 relative z-10">
+            <div
+              className="aspect-[4/5] w-44 overflow-hidden rounded-lg border sm:w-full"
+              style={{ borderColor: "var(--border)" }}
+            >
+              <img
+                src={PROFILE.photo}
+                alt="Abhishek Kumar"
+                className="h-full w-full object-cover grayscale transition-[filter] duration-500 hover:grayscale-0"
+              />
             </div>
+            <p className="mt-2.5 font-mono-tech text-[10.5px]" style={{ color: "var(--text-muted)" }}>
+              B.Tech CSE (AI &amp; ML) · LPU
+            </p>
+          </div>
+        </section>
 
-            <div className="animate-fade-up-delay flex flex-col items-center md:items-end">
-              <div
-                className="relative h-56 w-56 overflow-hidden rounded-2xl p-1 sm:h-64 sm:w-64"
-                style={{
-                  background:
-                    "linear-gradient(135deg, rgba(20,184,166,0.55), rgba(59,130,246,0.55))",
-                }}
-              >
-                <img
-                  src={PROFILE.photo}
-                  alt="Abhishek Kumar"
-                  className="h-full w-full rounded-[14px] object-cover"
-                />
-              </div>
+        {/* Selected Work — Expandable Engineering Ledger */}
+        <section id="work" className="border-b py-16 sm:py-20" style={{ borderColor: "var(--border)" }}>
+          <div className="mb-8 flex items-baseline justify-between gap-4">
+            <h2 className="text-sm font-medium tracking-tight" style={{ color: "var(--text)" }}>
+              Selected Work
+            </h2>
+            <span className="font-mono-tech text-[11px]" style={{ color: "var(--text-muted)" }}>
+              Click row or press 1–3 to inspect
+            </span>
+          </div>
 
-              <div className="mt-5 grid w-full max-w-[260px] grid-cols-3 gap-2">
-                {[
-                  { val: "3", lbl: "Live Apps" },
-                  { val: "10", lbl: "Certificates" },
-                  { val: "6.76", lbl: "CGPA" },
-                ].map((stat) => (
-                  <div key={stat.lbl} className="surface-card px-2 py-2.5 text-center">
-                    <div className="text-base font-bold">{stat.val}</div>
-                    <div className="text-[10px] font-medium uppercase tracking-wide" style={{ color: "var(--muted)" }}>
-                      {stat.lbl}
+          <div className="border-t" style={{ borderColor: "var(--border)" }}>
+            {FEATURED_PROJECTS.map((proj, index) => {
+              const isOpen = expandedProject === proj.title;
+              const pipeline = PIPELINE_STEPS[proj.title] ?? [];
+              const specs = PROJECT_SPECS[proj.title] ?? [];
+              return (
+                <div key={proj.title} className="border-b" style={{ borderColor: "var(--border)" }}>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() =>
+                      setExpandedProject((prev) =>
+                        prev === proj.title ? null : proj.title,
+                      )
+                    }
+                    className="ledger-row flex w-full items-start justify-between gap-4 border-b-0 px-2 py-6 text-left sm:items-center sm:px-3"
+                  >
+                    <div className="flex items-start gap-4 sm:items-center sm:gap-6">
+                      <span
+                        className="font-mono-tech pt-0.5 text-xs sm:pt-0"
+                        style={{ color: isOpen ? "var(--text)" : "var(--text-muted)" }}
+                      >
+                        0{index + 1}
+                      </span>
+                      <div>
+                        <h3 className="text-lg font-medium tracking-[-0.02em] sm:text-xl">
+                          {proj.title}
+                        </h3>
+                        <p className="mt-1 text-[13px]" style={{ color: "var(--text-secondary)" }}>
+                          {proj.category}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-4">
+                      <span
+                        className="hidden font-mono-tech text-[11px] sm:inline"
+                        style={{ color: "var(--text-muted)" }}
+                      >
+                        {proj.period.split(" · ")[0]}
+                      </span>
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform duration-200 ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                        style={{ color: "var(--text-muted)" }}
+                      />
+                    </div>
+                  </button>
+
+                  <div className="accordion-panel" data-open={isOpen}>
+                    <div className="accordion-inner">
+                      <div className="px-2 pb-7 pt-1 sm:pl-14 sm:pr-4">
+                        <p
+                          className="max-w-2xl text-[14px] leading-relaxed"
+                          style={{ color: "var(--text-secondary)" }}
+                        >
+                          {proj.summary}
+                        </p>
+
+                        {/* Monospace Engineering Spec Strip */}
+                        {specs.length > 0 && (
+                          <div
+                            className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-md border sm:grid-cols-4"
+                            style={{ borderColor: "var(--border)", backgroundColor: "var(--border)" }}
+                          >
+                            {specs.map((spec) => (
+                              <div
+                                key={spec.label}
+                                className="px-3 py-2.5"
+                                style={{ backgroundColor: "var(--surface)" }}
+                              >
+                                <div
+                                  className="font-mono-tech text-[10px] uppercase tracking-wider"
+                                  style={{ color: "var(--text-muted)" }}
+                                >
+                                  {spec.label}
+                                </div>
+                                <div
+                                  className="mt-0.5 font-mono-tech text-[11.5px]"
+                                  style={{ color: "var(--text)" }}
+                                >
+                                  {spec.value}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Crisp Pipeline Flow Strip */}
+                        <div className="mt-5 flex flex-wrap items-center gap-1.5">
+                          {pipeline.map((step, i) => (
+                            <div key={step} className="flex items-center gap-1.5">
+                              <span
+                                className="rounded border px-2.5 py-1 font-mono-tech text-[10.5px]"
+                                style={{
+                                  borderColor: "var(--border)",
+                                  backgroundColor: "var(--surface)",
+                                  color: "var(--text)",
+                                }}
+                              >
+                                {step}
+                              </span>
+                              {i < pipeline.length - 1 && (
+                                <span
+                                  className="font-mono-tech text-[10px]"
+                                  style={{ color: "var(--text-muted)" }}
+                                >
+                                  →
+                                </span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+
+                        <ul
+                          className="mt-5 space-y-1.5 text-[13px] leading-relaxed"
+                          style={{ color: "var(--text-secondary)" }}
+                        >
+                          {proj.highlights.map((h) => (
+                            <li key={h} className="flex gap-2.5">
+                              <span style={{ color: "var(--text-muted)" }}>—</span>
+                              <span>{h}</span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+                          <div className="flex flex-wrap gap-3">
+                            {proj.live && (
+                              <a
+                                href={proj.live}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-medium transition-opacity hover:opacity-85"
+                                style={{
+                                  backgroundColor: "var(--inv-bg)",
+                                  color: "var(--inv-text)",
+                                }}
+                              >
+                                <span
+                                  className="h-1.5 w-1.5 rounded-full"
+                                  style={{ backgroundColor: "var(--signal)" }}
+                                />
+                                Live App
+                                <ArrowUpRight className="h-3.5 w-3.5" />
+                              </a>
+                            )}
+                            <a
+                              href={proj.github}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="btn-outline inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-medium"
+                            >
+                              Source Code
+                              <ArrowUpRight className="h-3.5 w-3.5" />
+                            </a>
+                          </div>
+
+                          <span className="font-mono-tech text-[10.5px]" style={{ color: "var(--text-muted)" }}>
+                            {proj.tags.slice(0, 4).join(" · ")}
+                          </span>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                ))}
-              </div>
-            </div>
+                </div>
+              );
+            })}
           </div>
-        </section>
 
-        {/* Featured Projects */}
-        <section id="projects" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-          <SectionHeader
-            eyebrow="Selected Work"
-            title="Deployed AI / ML & Web Projects"
-            subtitle="End-to-end systems built with clean pipelines, honest evaluation, automated tests, and public live demos."
-          />
-
-          <div className="grid gap-6 lg:grid-cols-3">
-            {FEATURED_PROJECTS.map((project) => (
-              <article key={project.title} className="surface-card flex flex-col p-6">
-                <div className="mb-3 flex items-start justify-between gap-3">
+          {/* Compact Archive */}
+          <div className="mt-12">
+            <h3
+              className="mb-4 font-mono-tech text-[11px] uppercase tracking-widest"
+              style={{ color: "var(--text-muted)" }}
+            >
+              Other Experiments
+            </h3>
+            <div className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
+              {MORE_PROJECTS.map((item) => (
+                <a
+                  key={item.title}
+                  href={item.live || item.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="ledger-row flex items-start justify-between gap-4 px-1 py-3.5 text-sm"
+                >
+                  <div className="min-w-0">
+                    <div className="font-medium">{item.title}</div>
+                    <div className="mt-0.5 text-[12px] leading-snug" style={{ color: "var(--text-muted)" }}>
+                      {item.note}
+                    </div>
+                  </div>
                   <span
-                    className="font-mono-label rounded-md px-2.5 py-1 text-[11px] font-semibold"
-                    style={{
-                      backgroundColor:
-                        project.accent === "teal"
-                          ? "var(--primary-soft)"
-                          : "var(--accent-soft)",
-                      color:
-                        project.accent === "teal" ? "var(--primary)" : "var(--accent)",
-                    }}
+                    className="inline-flex shrink-0 items-center gap-1 pt-0.5 font-mono-tech text-[10.5px]"
+                    style={{ color: "var(--text-muted)" }}
                   >
-                    {project.category}
+                    {item.tags[0]}
+                    <ArrowUpRight className="h-3 w-3" />
                   </span>
-                </div>
-
-                <h3 className="text-lg font-bold tracking-tight">{project.title}</h3>
-                <p className="mt-1 font-mono-label text-[11px]" style={{ color: "var(--muted)" }}>
-                  {project.period}
-                </p>
-                <p className="mt-3 text-sm leading-relaxed" style={{ color: "var(--muted)" }}>
-                  {project.summary}
-                </p>
-
-                <ul className="mt-4 space-y-2 text-xs leading-relaxed" style={{ color: "var(--muted)" }}>
-                  {project.highlights.map((h) => (
-                    <li key={h} className="flex gap-2">
-                      <span style={{ color: "var(--primary)" }}>▸</span>
-                      <span>{h}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-5 flex flex-wrap gap-1.5">
-                  {project.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="font-mono-label rounded-md px-2 py-0.5 text-[10.5px]"
-                      style={{
-                        backgroundColor: "var(--surface-elevated)",
-                        border: "1px solid var(--border)",
-                        color: "var(--text)",
-                      }}
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="mt-auto flex flex-wrap items-center gap-3 pt-6">
-                  {project.live && (
-                    <a
-                      href={project.live}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
-                      style={{
-                        backgroundColor:
-                          project.accent === "teal" ? "#0F766E" : "#1D4ED8",
-                      }}
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                      {project.liveLabel ?? "Live Demo"}
-                    </a>
-                  )}
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold"
-                    style={{
-                      backgroundColor: "var(--surface-elevated)",
-                      border: "1px solid var(--border)",
-                      color: "var(--text)",
-                    }}
-                  >
-                    <SiGithub className="h-3.5 w-3.5" />
-                    Source
-                  </a>
-                </div>
-              </article>
-            ))}
-          </div>
-
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {MORE_PROJECTS.map((item) => (
-              <div key={item.title} className="surface-card flex flex-col p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <h4 className="text-sm font-semibold">{item.title}</h4>
-                  <a
-                    href={item.live || item.github}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`Open ${item.title}`}
-                    style={{ color: "var(--muted)" }}
-                  >
-                    <ArrowUpRight className="h-4 w-4 shrink-0" />
-                  </a>
-                </div>
-                <p className="mt-1.5 text-xs leading-relaxed" style={{ color: "var(--muted)" }}>
-                  {item.note}
-                </p>
-                <div className="mt-auto flex flex-wrap gap-1 pt-3">
-                  {item.tags.map((t) => (
-                    <span
-                      key={t}
-                      className="font-mono-label text-[10px]"
-                      style={{ color: "var(--primary)" }}
-                    >
-                      #{t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Skills */}
-        <section
-          id="skills"
-          className="border-y py-16 sm:py-20"
-          style={{ borderColor: "var(--border)", backgroundColor: "color-mix(in srgb, var(--surface) 45%, transparent)" }}
-        >
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <SectionHeader
-              eyebrow="Capabilities"
-              title="Technical Stack"
-              subtitle="Core languages, machine learning libraries, web technologies, and engineering tooling."
-            />
-
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {SKILL_GROUPS.map((group) => (
-                <div key={group.title} className="surface-card p-5">
-                  <div className="mb-3 flex items-center gap-2">
-                    <Code2 className="h-4 w-4" style={{ color: "var(--primary)" }} />
-                    <h3 className="text-sm font-bold">{group.title}</h3>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {group.items.map((skill) => (
-                      <span
-                        key={skill}
-                        className="rounded-md px-2.5 py-1 text-xs font-medium"
-                        style={{
-                          backgroundColor: "var(--surface-elevated)",
-                          border: "1px solid var(--border)",
-                          color: "var(--text)",
-                        }}
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
-                </div>
+                </a>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Certifications */}
-        <section id="certifications" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <SectionHeader
-              eyebrow="Credentials"
-              title="Certifications"
-              subtitle="Verified cloud, AI, algorithms, networking, and web certifications from Oracle, AlgoUniversity, Coursera, Infosys & freeCodeCamp."
-            />
-            <div className="mb-8 flex flex-wrap gap-1.5">
-              {CERT_FILTERS.map((f) => {
-                const active = certFilter === f;
+        {/* Certifications Ledger */}
+        <section id="certifications" className="border-b py-16 sm:py-20" style={{ borderColor: "var(--border)" }}>
+          <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <h2 className="text-sm font-medium tracking-tight">Certifications</h2>
+              <p className="mt-1 text-[13px]" style={{ color: "var(--text-muted)" }}>
+                10 verified credentials — Oracle, AlgoUniversity, Coursera, Infosys &amp; freeCodeCamp.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {CERT_TABS.map((tab) => {
+                const active = certTab === tab;
                 return (
                   <button
-                    key={f}
+                    key={tab}
                     type="button"
-                    onClick={() => setCertFilter(f)}
-                    className="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
+                    onClick={() => setCertTab(tab)}
+                    className="rounded-md px-2.5 py-1 text-[11.5px] font-medium transition-colors"
                     style={{
-                      backgroundColor: active ? "var(--accent)" : "var(--surface)",
-                      color: active ? "#FFFFFF" : "var(--muted)",
-                      border: `1px solid ${active ? "var(--accent)" : "var(--border)"}`,
+                      backgroundColor: active ? "var(--inv-bg)" : "transparent",
+                      color: active ? "var(--inv-text)" : "var(--text-secondary)",
+                      border: `1px solid ${active ? "var(--inv-bg)" : "var(--border)"}`,
                     }}
                   >
-                    {f}
+                    {tab}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleCerts.map((cert) => (
-              <div key={cert.title} className="surface-card flex flex-col p-5">
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <span
-                    className="inline-flex items-center gap-1.5 font-mono-label text-[11px] font-semibold"
-                    style={{ color: "var(--primary)" }}
-                  >
-                    <Award className="h-3.5 w-3.5" />
+          <div className="border-t" style={{ borderColor: "var(--border)" }}>
+            {filteredCerts.map((cert) => (
+              <div
+                key={cert.title}
+                className="ledger-row grid grid-cols-[1fr_auto] items-baseline gap-4 px-1 py-3.5 sm:grid-cols-[90px_1fr_auto]"
+              >
+                <span
+                  className="hidden font-mono-tech text-[11px] sm:block"
+                  style={{ color: "var(--text-muted)" }}
+                >
+                  {cert.date}
+                </span>
+                <div className="min-w-0">
+                  <div className="text-[13.5px] font-medium leading-snug">
+                    {cert.title}
+                  </div>
+                  <div className="mt-0.5 text-[12px]" style={{ color: "var(--text-muted)" }}>
                     {cert.issuer}
-                  </span>
-                  <span className="font-mono-label text-[11px]" style={{ color: "var(--muted)" }}>
-                    {cert.date}
-                  </span>
+                    <span className="sm:hidden"> · {cert.date}</span>
+                  </div>
                 </div>
-                <h3 className="text-sm font-semibold leading-snug">{cert.title}</h3>
-                <div className="mt-auto flex flex-wrap gap-2 pt-4">
+                <div className="flex shrink-0 items-center gap-3 font-mono-tech text-[11px]">
                   {cert.verifyUrl && (
                     <a
                       href={cert.verifyUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold"
-                      style={{
-                        backgroundColor: "var(--accent-soft)",
-                        color: "var(--accent)",
-                      }}
+                      className="inline-flex items-center gap-0.5 transition-opacity hover:opacity-70"
+                      style={{ color: "var(--text)" }}
                     >
-                      <ExternalLink className="h-3 w-3" />
-                      {cert.verifyLabel ?? "Verify"}
+                      Verify <ArrowUpRight className="h-3 w-3" />
                     </a>
                   )}
                   {cert.pdfUrl && (
@@ -572,15 +606,10 @@ export function App() {
                       href={cert.pdfUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold"
-                      style={{
-                        backgroundColor: "var(--surface-elevated)",
-                        border: "1px solid var(--border)",
-                        color: "var(--text)",
-                      }}
+                      className="inline-flex items-center gap-0.5 transition-opacity hover:opacity-70"
+                      style={{ color: "var(--text-secondary)" }}
                     >
-                      <FileText className="h-3 w-3" />
-                      PDF
+                      PDF <ArrowUpRight className="h-3 w-3" />
                     </a>
                   )}
                 </div>
@@ -589,190 +618,113 @@ export function App() {
           </div>
         </section>
 
-        {/* Training, Achievements & Education */}
-        <section
-          id="education"
-          className="border-y py-16 sm:py-20"
-          style={{ borderColor: "var(--border)", backgroundColor: "color-mix(in srgb, var(--surface) 45%, transparent)" }}
-        >
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <SectionHeader
-              eyebrow="Background"
-              title="Education, Training & Leadership"
-            />
-
-            <div className="grid gap-6 lg:grid-cols-2">
-              <div className="space-y-4">
-                <div className="mb-1 flex items-center gap-2 text-sm font-bold">
-                  <GraduationCap className="h-4 w-4" style={{ color: "var(--primary)" }} />
-                  Education
+        {/* Background & Stack */}
+        <section id="background" className="py-16 sm:py-20">
+          <div className="grid gap-14 md:grid-cols-2">
+            {/* Left: Education & Training */}
+            <div className="space-y-10">
+              <div>
+                <h2 className="mb-5 text-sm font-medium tracking-tight">Education</h2>
+                <div className="space-y-5">
+                  {EDUCATION.map((edu) => (
+                    <div key={edu.school + edu.degree}>
+                      <div className="flex items-baseline justify-between gap-4">
+                        <h3 className="text-[14px] font-medium">{edu.school}</h3>
+                        <span className="shrink-0 font-mono-tech text-[10.5px]" style={{ color: "var(--text-muted)" }}>
+                          {edu.period}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-[13px]" style={{ color: "var(--text-secondary)" }}>
+                        {edu.degree} · {edu.score}
+                      </p>
+                    </div>
+                  ))}
                 </div>
-                {EDUCATION.map((edu) => (
-                  <div key={edu.school + edu.degree} className="surface-card p-5">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="text-sm font-bold">{edu.school}</h3>
-                      <span className="font-mono-label text-[11px]" style={{ color: "var(--muted)" }}>
-                        {edu.period}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>
-                      {edu.degree}
-                    </p>
-                    <div className="mt-2.5 flex flex-wrap items-center gap-3 text-xs font-semibold">
-                      <span style={{ color: "var(--primary)" }}>{edu.score}</span>
-                      <span style={{ color: "var(--muted)" }}>· {edu.location}</span>
-                    </div>
-                  </div>
-                ))}
               </div>
 
-              <div className="space-y-4">
-                <div className="mb-1 flex items-center gap-2 text-sm font-bold">
-                  <BookOpen className="h-4 w-4" style={{ color: "var(--primary)" }} />
-                  Training
+              <div>
+                <h2 className="mb-5 text-sm font-medium tracking-tight">Training &amp; Leadership</h2>
+                <div className="space-y-5">
+                  <div>
+                    <div className="flex items-baseline justify-between gap-4">
+                      <h3 className="text-[14px] font-medium">{TRAINING.title}</h3>
+                      <span className="shrink-0 font-mono-tech text-[10.5px]" style={{ color: "var(--text-muted)" }}>
+                        {TRAINING.period}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-[13px]" style={{ color: "var(--text-secondary)" }}>
+                      {TRAINING.org}
+                    </p>
+                    <a
+                      href={TRAINING.pdfUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-1.5 inline-flex items-center gap-1 font-mono-tech text-[11px] hover:opacity-70"
+                      style={{ color: "var(--text)" }}
+                    >
+                      Certificate PDF <ArrowUpRight className="h-3 w-3" />
+                    </a>
+                  </div>
+
+                  {ACHIEVEMENTS.map((ach) => (
+                    <div key={ach.title}>
+                      <div className="flex items-baseline justify-between gap-4">
+                        <h3 className="text-[14px] font-medium">{ach.title}</h3>
+                        <span className="shrink-0 font-mono-tech text-[10.5px]" style={{ color: "var(--text-muted)" }}>
+                          {ach.period}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-[13px]" style={{ color: "var(--text-secondary)" }}>
+                        {ach.detail}
+                      </p>
+                    </div>
+                  ))}
                 </div>
-                <div className="surface-card p-5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="text-sm font-bold">{TRAINING.title}</h3>
-                    <span className="font-mono-label text-[11px]" style={{ color: "var(--muted)" }}>
-                      {TRAINING.period}
+              </div>
+            </div>
+
+            {/* Right: Technical Stack */}
+            <div>
+              <h2 className="mb-5 text-sm font-medium tracking-tight">Technical Stack</h2>
+              <div className="border-t" style={{ borderColor: "var(--border)" }}>
+                {SKILL_GROUPS.map((group) => (
+                  <div
+                    key={group.title}
+                    className="grid grid-cols-[120px_1fr] gap-4 border-b py-4"
+                    style={{ borderColor: "var(--border)" }}
+                  >
+                    <span className="font-mono-tech text-[11px] uppercase tracking-wide" style={{ color: "var(--text-muted)" }}>
+                      {group.title}
+                    </span>
+                    <span className="text-[13px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                      {group.items.join(" · ")}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>
-                    {TRAINING.org}
-                  </p>
-                  <ul className="mt-3 space-y-1.5 text-xs leading-relaxed" style={{ color: "var(--muted)" }}>
-                    {TRAINING.points.map((pt) => (
-                      <li key={pt} className="flex gap-2">
-                        <span style={{ color: "var(--primary)" }}>▸</span>
-                        <span>{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <a
-                    href={TRAINING.pdfUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-4 inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold"
-                    style={{
-                      backgroundColor: "var(--surface-elevated)",
-                      border: "1px solid var(--border)",
-                      color: "var(--text)",
-                    }}
-                  >
-                    <FileText className="h-3.5 w-3.5" />
-                    View Training Certificate (PDF)
-                  </a>
-                </div>
-
-                <div className="mb-1 flex items-center gap-2 pt-2 text-sm font-bold">
-                  <Trophy className="h-4 w-4" style={{ color: "var(--primary)" }} />
-                  Leadership &amp; Achievements
-                </div>
-                {ACHIEVEMENTS.map((ach) => (
-                  <div key={ach.title} className="surface-card p-5">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="text-sm font-bold">{ach.title}</h3>
-                      <span className="font-mono-label text-[11px]" style={{ color: "var(--muted)" }}>
-                        {ach.period}
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-xs leading-relaxed" style={{ color: "var(--muted)" }}>
-                      {ach.detail}
-                    </p>
-                  </div>
                 ))}
               </div>
-            </div>
-          </div>
-        </section>
 
-        {/* Contact */}
-        <section id="contact" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-          <SectionHeader
-            eyebrow="Connect"
-            title="Get in Touch"
-            subtitle="Reach out directly for collaborations, technical discussions, or AI/ML opportunities."
-          />
-
-          <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
-            <div className="grid gap-4 sm:grid-cols-2">
-              {[
-                { label: "Email", value: PROFILE.email, href: `mailto:${PROFILE.email}`, Icon: Mail },
-                { label: "Phone", value: PROFILE.phone, href: PROFILE.phoneHref, Icon: Phone },
-                { label: "GitHub", value: "@AbhishekPatel9305", href: PROFILE.github, Icon: SiGithub },
-                { label: "LinkedIn", value: "in/abhishekkumar9305", href: PROFILE.linkedin, Icon: Linkedin },
-              ].map(({ label, value, href, Icon }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target={href.startsWith("http") ? "_blank" : undefined}
-                  rel={href.startsWith("http") ? "noreferrer" : undefined}
-                  className="surface-card flex flex-col justify-between p-5"
-                >
-                  <Icon className="h-5 w-5" style={{ color: "var(--primary)" }} />
-                  <div className="mt-4">
-                    <div className="text-xs font-medium" style={{ color: "var(--muted)" }}>
-                      {label}
-                    </div>
-                    <div className="mt-0.5 break-all text-sm font-semibold">{value}</div>
-                  </div>
-                </a>
-              ))}
-            </div>
-
-            <div className="surface-card p-6">
-              <h3 className="text-base font-bold">Send a quick message</h3>
-              <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>
-                Opens your default email client pre-filled with your message.
-              </p>
-              <div className="mt-4 space-y-3">
-                <input
-                  type="text"
-                  value={msgName}
-                  onChange={(e) => setMsgName(e.target.value)}
-                  placeholder="Your name"
-                  className="w-full rounded-lg px-3.5 py-2.5 text-sm outline-none"
-                  style={{
-                    backgroundColor: "var(--surface-elevated)",
-                    border: "1px solid var(--border)",
-                    color: "var(--text)",
-                  }}
-                />
-                <textarea
-                  rows={4}
-                  value={msgBody}
-                  onChange={(e) => setMsgBody(e.target.value)}
-                  placeholder="Write your message..."
-                  className="w-full resize-none rounded-lg px-3.5 py-2.5 text-sm outline-none"
-                  style={{
-                    backgroundColor: "var(--surface-elevated)",
-                    border: "1px solid var(--border)",
-                    color: "var(--text)",
-                  }}
-                />
-                <div className="flex flex-wrap gap-3">
-                  <a
-                    href={mailtoHref}
-                    className="inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-                    style={{ backgroundColor: "var(--accent)" }}
+              <div className="mt-10">
+                <h2 className="mb-3 text-sm font-medium tracking-tight">Contact</h2>
+                <p className="text-[13px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                  Direct email or phone works best. Press{" "}
+                  <kbd
+                    className="rounded border px-1.5 py-0.5 font-mono-tech text-[10.5px]"
+                    style={{ borderColor: "var(--border)", color: "var(--text)" }}
                   >
-                    <Mail className="h-4 w-4" />
-                    Send Email
-                  </a>
-                  <a
-                    href={PROFILE.resumePdf}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold"
-                    style={{
-                      backgroundColor: "var(--surface-elevated)",
-                      border: "1px solid var(--border)",
-                      color: "var(--text)",
-                    }}
+                    ⌘K
+                  </kbd>{" "}
+                  anywhere for quick navigation.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-4 font-mono-tech text-[12px]">
+                  <button
+                    type="button"
+                    onClick={copyEmail}
+                    className="inline-flex items-center gap-1.5 underline underline-offset-4 hover:opacity-70"
                   >
-                    <Download className="h-4 w-4" />
-                    Resume PDF
+                    {copied ? "Copied ✓" : PROFILE.email}
+                  </button>
+                  <a href={PROFILE.phoneHref} className="underline underline-offset-4 hover:opacity-70" style={{ color: "var(--text-secondary)" }}>
+                    {PROFILE.phone}
                   </a>
                 </div>
               </div>
@@ -781,23 +733,18 @@ export function App() {
         </section>
       </main>
 
-      {/* Footer */}
+      {/* Quiet Editorial Footer */}
       <footer className="border-t py-8" style={{ borderColor: "var(--border)" }}>
         <div
-          className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-xs sm:flex-row sm:px-6"
-          style={{ color: "var(--muted)" }}
+          className="mx-auto flex max-w-4xl flex-col items-start justify-between gap-3 px-5 font-mono-tech text-[11px] sm:flex-row sm:items-center sm:px-8"
+          style={{ color: "var(--text-muted)" }}
         >
-          <span>© 2026 {PROFILE.name}. Built with React, TypeScript &amp; Tailwind CSS.</span>
-          <div className="flex items-center gap-4">
-            <a href={PROFILE.github} target="_blank" rel="noreferrer" className="hover:opacity-80">
-              GitHub
-            </a>
-            <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className="hover:opacity-80">
-              LinkedIn
-            </a>
-            <a href={`mailto:${PROFILE.email}`} className="hover:opacity-80">
-              Email
-            </a>
+          <span>© 2026 Abhishek Kumar</span>
+          <div className="flex items-center gap-5">
+            <a href={PROFILE.github} target="_blank" rel="noreferrer" className="hover:opacity-80">GitHub</a>
+            <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className="hover:opacity-80">LinkedIn</a>
+            <a href={PROFILE.resumePdf} target="_blank" rel="noreferrer" className="hover:opacity-80">Resume</a>
+            <button type="button" onClick={() => setCmdOpen(true)} className="hover:opacity-80">⌘K</button>
           </div>
         </div>
       </footer>
