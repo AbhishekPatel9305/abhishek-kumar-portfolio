@@ -1,0 +1,16 @@
+# Dependencies & builds
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Env / local
+.env
+.env.local
+.env.*.local
+.vercel/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

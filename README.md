@@ -1,19 +1,26 @@
 # Abhishek Kumar — Portfolio
 
-Personal portfolio website for **Abhishek Kumar** (B.Tech CSE — AI & ML, LPU), showcasing deployed AI/ML and full-stack projects, verified certifications, technical skills, education, and contact links.
+Standalone React + TypeScript + Vite + Tailwind CSS portfolio website for **Abhishek Kumar** (AI/ML Engineer & Applied NLP). Zero third-party platform lock-in — ready for 1-click **Vercel** deployment.
 
-## Highlights
+## Features
 
-- **3 Live Flagship Projects:** Fake Profile Detection System (+ offline Chrome MV3 extension), Smart City Public Feedback NLP Command Center, and Law Guide India — plus additional ML & web builds.
-- **10 Verified Certifications:** Filterable across Oracle Cloud Infrastructure (3 badges), AlgoUniversity Dynamic Programming Camp, Coursera (University of Colorado & Google), Infosys Springboard (3 certs), and freeCodeCamp.
-- **Clean Obsidian / Light Dual Theme:** Fast responsive React + TypeScript + Tailwind CSS UI with zero scroll-hide bugs.
-- **Automated Deployment:** Builds and deploys to GitHub Pages on every push to `main` via `.github/workflows/static.yml`.
+- **3 Live Flagship Projects** (Fake Profile Detection + offline Chrome MV3 extension, Smart City Public Feedback NLP Command Center, Law Guide India) + 4 additional ML/web builds
+- **10 Verified Certifications** with interactive category filters (`Oracle & Cloud`, `AI & Algorithms`, `Networking & Web`), official share-badge links & PDF certificates
+- **Obsidian Dark / Clean Light Dual Theme** with zero scroll-hide bugs
+- **Responsive Mobile & Desktop Layout** + direct `mailto:` contact form & Resume PDF download
+
+## Deploy on Vercel
+
+1. Go to [vercel.com/new](https://vercel.com/new) and import `AbhishekPatel9305/abhishek-kumar-portfolio`.
+2. Framework Preset is auto-detected as **Vite** (configured in `vercel.json`).
+3. Click **Deploy** — live in ~15 seconds.
 
 ## Local development
 
 ```bash
-pnpm install
-pnpm --dir src/frontend build
+npm install
+npm run dev      # local dev server
+npm run build    # typecheck + production build -> dist/
 ```
 
 ## Links
