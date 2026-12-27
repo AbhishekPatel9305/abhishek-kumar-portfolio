@@ -124,7 +124,7 @@ export function EngineerTerminal({ onToggleTheme, onCopyEmail }: EngineerTermina
       </div>
 
       <div className="border-t px-4 py-2.5" style={{ borderColor: "var(--border)" }}>
-        <div className="no-scrollbar mb-2.5 flex gap-1.5 overflow-x-auto">
+        <div className="mb-2.5 flex flex-wrap gap-1.5">
           {COMMAND_CHIPS.map((chip) => (
             <button
               key={chip}

@@ -524,9 +524,11 @@ export function App() {
           id="lab"
           className="mx-auto w-full max-w-[1440px] px-4 py-12 sm:px-6 sm:py-16 md:px-10 lg:px-14"
         >
-          <div className="grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(340px,0.85fr)]">
-            <LiveModelSandbox />
-            <div id="terminal">
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,0.85fr)]">
+            <div className="min-w-0">
+              <LiveModelSandbox />
+            </div>
+            <div id="terminal" className="min-w-0">
               <EngineerTerminal onToggleTheme={toggle} onCopyEmail={copyEmail} />
             </div>
           </div>
@@ -1051,7 +1053,10 @@ export function App() {
           className="mx-auto flex w-full max-w-[1440px] flex-col items-start justify-between gap-3 px-4 font-mono-tech text-[11px] sm:flex-row sm:items-center sm:px-6 md:px-10 lg:px-14"
           style={{ color: "var(--text-muted)" }}
         >
-          <span>© 2026 Abhishek Kumar · Carbon Amber &amp; Drafting Vellum</span>
+          <span>
+            © 2026 Abhishek Kumar
+            <span className="hidden sm:inline"> · Carbon Amber &amp; Drafting Vellum</span>
+          </span>
           <div className="flex flex-wrap items-center gap-5">
             <a href={PROFILE.github} target="_blank" rel="noreferrer" className="nav-link">GitHub</a>
             <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className="nav-link">LinkedIn</a>

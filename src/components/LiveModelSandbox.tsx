@@ -34,34 +34,34 @@ function computeRisk(posts: number, followers: number, following: number, hasBio
 
   if (following > 400 && ratio < 0.08) {
     score += 42;
-    factors.push({ label: "Aggressive follow skew", impact: `${ratio.toFixed(2)} ratio`, level: "high" });
+    factors.push({ label: "Follow skew", impact: `${ratio.toFixed(2)} ratio`, level: "high" });
   } else if (ratio < 0.25 && following > 100) {
     score += 20;
-    factors.push({ label: "Low follower-to-following", impact: `${ratio.toFixed(2)} ratio`, level: "warn" });
+    factors.push({ label: "Low ratio", impact: `${ratio.toFixed(2)} ratio`, level: "warn" });
   } else {
-    factors.push({ label: "Healthy graph ratio", impact: `${ratio.toFixed(2)} ratio`, level: "ok" });
+    factors.push({ label: "Graph ratio", impact: `${ratio.toFixed(2)} ratio`, level: "ok" });
   }
 
   if (posts <= 5 && following > 200) {
     score += 22;
-    factors.push({ label: "Minimal post activity", impact: `${posts} posts`, level: "high" });
+    factors.push({ label: "Low posts", impact: `${posts} posts`, level: "high" });
   } else if (density < 0.5 && ageDays > 180) {
     score += 9;
-    factors.push({ label: "Sparse cadence", impact: `${density.toFixed(1)}/mo`, level: "warn" });
+    factors.push({ label: "Sparse posts", impact: `${density.toFixed(1)}/mo`, level: "warn" });
   } else {
-    factors.push({ label: "Consistent cadence", impact: `${density.toFixed(1)}/mo`, level: "ok" });
+    factors.push({ label: "Activity", impact: `${density.toFixed(1)}/mo`, level: "ok" });
   }
 
   if (!hasBio) {
     score += 12;
-    factors.push({ label: "Missing profile bio", impact: "+12 risk", level: "warn" });
+    factors.push({ label: "Profile bio", impact: "Missing", level: "warn" });
   }
 
   if (ageDays < 45) {
     score += 11;
-    factors.push({ label: "Very new account", impact: `${ageDays}d old`, level: "warn" });
+    factors.push({ label: "New account", impact: `${ageDays}d old`, level: "warn" });
   } else {
-    factors.push({ label: "Established account", impact: `${ageDays}d old`, level: "ok" });
+    factors.push({ label: "Account age", impact: `${ageDays}d old`, level: "ok" });
   }
 
   const clamped = Math.max(2, Math.min(99, Math.round(score)));
@@ -195,9 +195,9 @@ export function LiveModelSandbox() {
       </div>
 
       {tab === "ml" ? (
-        <div className="mt-6 grid gap-7 lg:grid-cols-[1.25fr_0.9fr]">
+        <div className="mt-6 grid min-w-0 gap-7 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.95fr)]">
           {/* Controls */}
-          <div className="space-y-5">
+          <div className="min-w-0 space-y-5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-mono-tech text-[10.5px] uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
                 Presets:
@@ -303,11 +303,11 @@ export function LiveModelSandbox() {
 
           {/* Live Radial Output */}
           <div
-            className="flex flex-col justify-between gap-4 rounded-xl border p-4 sm:flex-row sm:items-center lg:flex-col lg:items-stretch"
+            className="flex min-w-0 flex-col justify-between gap-4 rounded-xl border p-4"
             style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border)" }}
           >
-            <div className="flex items-center gap-5">
-              <div className="relative h-[124px] w-[124px] shrink-0">
+            <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:gap-5">
+              <div className="relative h-[116px] w-[116px] shrink-0">
                 <svg viewBox="0 0 128 128" className="h-full w-full -rotate-90">
                   <circle
                     cx="64"
@@ -338,12 +338,12 @@ export function LiveModelSandbox() {
                 </div>
               </div>
 
-              <div className="min-w-0 flex-1 space-y-1.5">
+              <div className="w-full min-w-0 flex-1 space-y-2">
                 {mlResult.factors.slice(0, 4).map((f) => (
-                  <div key={f.label} className="flex items-center justify-between gap-2 font-mono-tech text-[10.5px]">
-                    <span className="truncate" style={{ color: "var(--text-secondary)" }}>{f.label}</span>
+                  <div key={f.label} className="flex items-center justify-between gap-2 font-mono-tech text-[11px]">
+                    <span className="whitespace-nowrap" style={{ color: "var(--text-secondary)" }}>{f.label}</span>
                     <span
-                      className="shrink-0"
+                      className="shrink-0 whitespace-nowrap"
                       style={{
                         color:
                           f.level === "high"
@@ -364,15 +364,15 @@ export function LiveModelSandbox() {
               href="https://fake-profile-detection-using-m-krudhceug2t9vqbvb9uebu.streamlit.app/"
               target="_blank"
               rel="noreferrer"
-              className="btn-outline inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 font-mono-tech text-[11px] font-medium"
+              className="btn-outline inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 font-mono-tech text-[11px] font-medium"
             >
-              Launch full 250-tree RF app <ArrowUpRight className="h-3.5 w-3.5" />
+              Launch 250-tree RF App <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
           </div>
         </div>
       ) : (
-        <div className="mt-6 grid gap-6 lg:grid-cols-[1.25fr_0.9fr]">
-          <div className="space-y-4">
+        <div className="mt-6 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.95fr)]">
+          <div className="min-w-0 space-y-4">
             <div className="flex flex-wrap gap-1.5">
               {NLP_SAMPLES.map((sample, idx) => (
                 <button
@@ -467,9 +467,9 @@ export function LiveModelSandbox() {
               href="https://public-feedback-analysis-system-for-smart-co74qyjmthl4hehefmzc.streamlit.app/"
               target="_blank"
               rel="noreferrer"
-              className="btn-outline inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 font-mono-tech text-[11px] font-medium"
+              className="btn-outline inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 font-mono-tech text-[11px] font-medium"
             >
-              Launch full Civic NLP command center <ArrowUpRight className="h-3.5 w-3.5" />
+              Launch Civic NLP App <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
           </div>
         </div>

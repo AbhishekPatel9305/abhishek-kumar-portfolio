@@ -103,6 +103,8 @@ body {
 /* Bento card with tactile pointer spotlight */
 .bento-card {
   position: relative;
+  min-width: 0;
+  max-width: 100%;
   background-color: var(--surface);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-card);
