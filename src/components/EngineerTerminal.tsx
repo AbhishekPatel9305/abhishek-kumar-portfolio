@@ -82,30 +82,28 @@ export function EngineerTerminal({ onToggleTheme, onCopyEmail }: EngineerTermina
   };
 
   return (
-    <div className="bento-card flex h-full flex-col rounded-2xl">
+    <div className="hw-panel flex h-full flex-col">
       <div
         className="flex items-center justify-between border-b px-4 py-2.5"
-        style={{ borderColor: "var(--border)", backgroundColor: "var(--bg-elevated)" }}
+        style={{ borderColor: "var(--rule)", backgroundColor: "var(--bg-inset)" }}
       >
-        <div className="flex items-center gap-2 font-mono-tech text-[11px]" style={{ color: "var(--text-secondary)" }}>
+        <div className="flex items-center gap-2 font-mono-tech text-[11px]" style={{ color: "var(--text-2)" }}>
           <Terminal className="h-3.5 w-3.5" style={{ color: "var(--accent)" }} />
           <span>abhishek@lab:~</span>
         </div>
-        <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: "var(--border-strong)" }} />
-          <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: "var(--border-strong)" }} />
-          <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: "var(--accent)" }} />
-        </div>
+        <span className="font-mono-tech text-[9.5px] uppercase tracking-widest" style={{ color: "var(--text-3)" }}>
+          SHELL v2
+        </span>
       </div>
 
       <div
         ref={scrollRef}
         className="flex-1 space-y-3 overflow-y-auto p-4 font-mono-tech text-[11.5px] leading-relaxed"
-        style={{ minHeight: "180px", maxHeight: "230px" }}
+        style={{ minHeight: "190px", maxHeight: "235px", backgroundColor: "var(--code-bg)" }}
       >
         {history.length === 0 && (
-          <div style={{ color: "var(--text-muted)" }}>
-            Type <span style={{ color: "var(--accent)" }}>help</span> or tap a command below.
+          <div style={{ color: "var(--text-3)" }}>
+            Type <span style={{ color: "var(--accent)" }}>help</span> or press a command below.
           </div>
         )}
         {history.map((entry, idx) => (
@@ -115,7 +113,7 @@ export function EngineerTerminal({ onToggleTheme, onCopyEmail }: EngineerTermina
               <span style={{ color: "var(--text)" }}>{entry.cmd}</span>
             </div>
             {entry.out.map((line, i) => (
-              <div key={i} className="pl-3.5" style={{ color: "var(--text-secondary)" }}>
+              <div key={i} className="pl-3.5" style={{ color: "var(--text-2)" }}>
                 {line}
               </div>
             ))}
@@ -123,14 +121,14 @@ export function EngineerTerminal({ onToggleTheme, onCopyEmail }: EngineerTermina
         ))}
       </div>
 
-      <div className="border-t px-4 py-2.5" style={{ borderColor: "var(--border)" }}>
+      <div className="border-t px-4 py-3" style={{ borderColor: "var(--rule)" }}>
         <div className="mb-2.5 flex flex-wrap gap-1.5">
           {COMMAND_CHIPS.map((chip) => (
             <button
               key={chip}
               type="button"
               onClick={() => runCmd(chip)}
-              className="btn-outline shrink-0 rounded px-2 py-0.5 font-mono-tech text-[10px]"
+              className="hw-btn shrink-0 px-2 py-0.5 font-mono-tech text-[10px]"
             >
               {chip}
             </button>
@@ -144,7 +142,7 @@ export function EngineerTerminal({ onToggleTheme, onCopyEmail }: EngineerTermina
           }}
           className="flex items-center gap-2 font-mono-tech text-[12px]"
         >
-          <span style={{ color: "var(--accent)" }}>$</span>
+          <span style={{ color: "var(--accent)" }}>&gt;_</span>
           <input
             id="terminal-input"
             name="terminal-input"

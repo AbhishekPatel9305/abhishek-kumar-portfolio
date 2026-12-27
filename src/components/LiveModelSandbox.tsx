@@ -1,4 +1,4 @@
-import { Activity, ArrowUpRight, ShieldAlert, Sparkles } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useMemo, useState } from "react";
 
 const PROFILE_PRESETS = [
@@ -148,48 +148,46 @@ export function LiveModelSandbox() {
   const dashOffset = circumference * (1 - mlResult.score / 100);
   const gaugeColor =
     mlResult.score >= 65
-      ? "var(--danger)"
+      ? "var(--bad)"
       : mlResult.score >= 35
         ? "var(--accent)"
-        : "var(--signal)";
+        : "var(--ok)";
 
   return (
-    <div className="bento-card rounded-2xl p-5 sm:p-7">
-      <div className="flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-center sm:justify-between" style={{ borderColor: "var(--border)" }}>
+    <div className="hw-panel flex h-full flex-col p-5 sm:p-6">
+      <div className="flex flex-col gap-4 border-b pb-4 sm:flex-row sm:items-end sm:justify-between" style={{ borderColor: "var(--rule)" }}>
         <div>
-          <div className="flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-wider" style={{ color: "var(--accent)" }}>
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Interactive Inference Lab</span>
+          <div className="font-mono-tech text-[10.5px] uppercase tracking-[0.16em]" style={{ color: "var(--accent)" }}>
+            LAB // IN-BROWSER INFERENCE
           </div>
           <h3 className="font-display mt-1 text-lg font-semibold tracking-tight sm:text-xl">
-            Test both flagship systems directly in your browser
+            Run live checks without leaving the page
           </h3>
         </div>
 
-        <div className="flex shrink-0 gap-1.5 rounded-lg p-1" style={{ backgroundColor: "var(--bg-elevated)", border: "1px solid var(--border)" }}>
+        <div className="flex shrink-0" style={{ border: "1px solid var(--rule-strong)" }}>
           <button
             type="button"
             onClick={() => setTab("ml")}
-            className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-mono-tech text-[11px] font-medium transition-colors"
+            className="px-3.5 py-1.5 font-mono-tech text-[10.5px] font-medium uppercase tracking-wider transition-colors"
             style={{
-              backgroundColor: tab === "ml" ? "var(--accent)" : "transparent",
-              color: tab === "ml" ? "var(--accent-text)" : "var(--text-secondary)",
+              backgroundColor: tab === "ml" ? "var(--accent)" : "var(--bg-inset)",
+              color: tab === "ml" ? "var(--accent-ink)" : "var(--text-2)",
             }}
           >
-            <ShieldAlert className="h-3.5 w-3.5" />
-            <span>Profile Risk</span>
+            01 · Risk
           </button>
           <button
             type="button"
             onClick={() => setTab("nlp")}
-            className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-mono-tech text-[11px] font-medium transition-colors"
+            className="border-l px-3.5 py-1.5 font-mono-tech text-[10.5px] font-medium uppercase tracking-wider transition-colors"
             style={{
-              backgroundColor: tab === "nlp" ? "var(--accent)" : "transparent",
-              color: tab === "nlp" ? "var(--accent-text)" : "var(--text-secondary)",
+              borderColor: "var(--rule-strong)",
+              backgroundColor: tab === "nlp" ? "var(--accent)" : "var(--bg-inset)",
+              color: tab === "nlp" ? "var(--accent-ink)" : "var(--text-2)",
             }}
           >
-            <Activity className="h-3.5 w-3.5" />
-            <span>Civic NLP</span>
+            02 · NLP
           </button>
         </div>
       </div>
@@ -199,8 +197,8 @@ export function LiveModelSandbox() {
           {/* Controls */}
           <div className="min-w-0 space-y-5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono-tech text-[10.5px] uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
-                Presets:
+              <span className="font-mono-tech text-[10px] uppercase tracking-wider" style={{ color: "var(--text-3)" }}>
+                PRESET:
               </span>
               {PROFILE_PRESETS.map((p) => (
                 <button
@@ -213,7 +211,7 @@ export function LiveModelSandbox() {
                     setHasBio(p.hasBio);
                     setAgeDays(p.ageDays);
                   }}
-                  className="btn-outline rounded-md px-2.5 py-1 font-mono-tech text-[11px]"
+                  className="hw-btn px-2.5 py-1 font-mono-tech text-[10.5px]"
                 >
                   {p.label}
                 </button>
@@ -221,21 +219,21 @@ export function LiveModelSandbox() {
               <button
                 type="button"
                 onClick={() => setHasBio((b) => !b)}
-                className="rounded-md border px-2.5 py-1 font-mono-tech text-[11px] transition-colors"
+                className="border px-2.5 py-1 font-mono-tech text-[10.5px] transition-colors"
                 style={{
-                  borderColor: hasBio ? "var(--signal)" : "var(--border)",
-                  color: hasBio ? "var(--signal)" : "var(--text-muted)",
-                  backgroundColor: "transparent",
+                  borderColor: hasBio ? "var(--ok)" : "var(--rule-strong)",
+                  color: hasBio ? "var(--ok)" : "var(--text-3)",
+                  backgroundColor: "var(--bg-inset)",
                 }}
               >
-                Bio: {hasBio ? "Present" : "Missing"}
+                BIO: {hasBio ? "ON" : "OFF"}
               </button>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block space-y-2">
                 <div className="flex justify-between font-mono-tech text-[11px]">
-                  <span style={{ color: "var(--text-secondary)" }}>Posts</span>
+                  <span style={{ color: "var(--text-2)" }}>POSTS</span>
                   <span>{posts}</span>
                 </div>
                 <input
@@ -244,14 +242,14 @@ export function LiveModelSandbox() {
                   max={600}
                   value={posts}
                   onChange={(e) => setPosts(Number(e.target.value))}
-                  className="eng-slider"
+                  className="hw-slider"
                 />
               </label>
 
               <label className="block space-y-2">
                 <div className="flex justify-between font-mono-tech text-[11px]">
-                  <span style={{ color: "var(--text-secondary)" }}>Account Age</span>
-                  <span>{ageDays} days</span>
+                  <span style={{ color: "var(--text-2)" }}>AGE</span>
+                  <span>{ageDays}d</span>
                 </div>
                 <input
                   type="range"
@@ -259,13 +257,13 @@ export function LiveModelSandbox() {
                   max={2000}
                   value={ageDays}
                   onChange={(e) => setAgeDays(Number(e.target.value))}
-                  className="eng-slider"
+                  className="hw-slider"
                 />
               </label>
 
               <label className="block space-y-2">
                 <div className="flex justify-between font-mono-tech text-[11px]">
-                  <span style={{ color: "var(--text-secondary)" }}>Followers</span>
+                  <span style={{ color: "var(--text-2)" }}>FOLLOWERS</span>
                   <span>{followers.toLocaleString()}</span>
                 </div>
                 <input
@@ -275,13 +273,13 @@ export function LiveModelSandbox() {
                   step={10}
                   value={Math.min(followers, 5000)}
                   onChange={(e) => setFollowers(Number(e.target.value))}
-                  className="eng-slider"
+                  className="hw-slider"
                 />
               </label>
 
               <label className="block space-y-2">
                 <div className="flex justify-between font-mono-tech text-[11px]">
-                  <span style={{ color: "var(--text-secondary)" }}>Following</span>
+                  <span style={{ color: "var(--text-2)" }}>FOLLOWING</span>
                   <span>{following.toLocaleString()}</span>
                 </div>
                 <input
@@ -291,48 +289,40 @@ export function LiveModelSandbox() {
                   step={10}
                   value={following}
                   onChange={(e) => setFollowing(Number(e.target.value))}
-                  className="eng-slider"
+                  className="hw-slider"
                 />
               </label>
             </div>
 
-            <p className="font-mono-tech text-[10.5px] leading-relaxed" style={{ color: "var(--text-muted)" }}>
-              * Lightweight client-side heuristic preview. Full 250-tree Random Forest (0.9947 CV F1) runs live on Streamlit &amp; offline Chrome MV3 extension.
+            <p className="font-mono-tech text-[10px] leading-relaxed" style={{ color: "var(--text-3)" }}>
+              NOTE: Client-side heuristic preview. Full 250-tree Random Forest (0.9947 CV F1) runs on Streamlit &amp; offline Chrome MV3 extension.
             </p>
           </div>
 
           {/* Live Radial Output */}
           <div
-            className="flex min-w-0 flex-col justify-between gap-4 rounded-xl border p-4"
-            style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border)" }}
+            className="flex min-w-0 flex-col justify-between gap-4 border p-4"
+            style={{ backgroundColor: "var(--bg-inset)", borderColor: "var(--rule)" }}
           >
             <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:gap-5">
-              <div className="relative h-[116px] w-[116px] shrink-0">
+              <div className="relative h-[112px] w-[112px] shrink-0">
                 <svg viewBox="0 0 128 128" className="h-full w-full -rotate-90">
-                  <circle
-                    cx="64"
-                    cy="64"
-                    r={radius}
-                    fill="none"
-                    stroke="var(--border-strong)"
-                    strokeWidth="9"
-                  />
+                  <circle cx="64" cy="64" r={radius} fill="none" stroke="var(--rule-strong)" strokeWidth="8" />
                   <circle
                     cx="64"
                     cy="64"
                     r={radius}
                     fill="none"
                     stroke={gaugeColor}
-                    strokeWidth="9"
-                    strokeLinecap="round"
+                    strokeWidth="8"
                     strokeDasharray={circumference}
                     strokeDashoffset={dashOffset}
-                    style={{ transition: "stroke-dashoffset 280ms cubic-bezier(0.22,1,0.36,1), stroke 220ms ease" }}
+                    style={{ transition: "stroke-dashoffset 220ms cubic-bezier(0.22,1,0.36,1), stroke 180ms ease" }}
                   />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                   <span className="font-mono-tech text-2xl font-semibold">{mlResult.score}%</span>
-                  <span className="font-mono-tech text-[9.5px] uppercase tracking-wider" style={{ color: gaugeColor }}>
+                  <span className="font-mono-tech text-[9px] uppercase tracking-wider" style={{ color: gaugeColor }}>
                     {mlResult.verdict}
                   </span>
                 </div>
@@ -341,16 +331,16 @@ export function LiveModelSandbox() {
               <div className="w-full min-w-0 flex-1 space-y-2">
                 {mlResult.factors.slice(0, 4).map((f) => (
                   <div key={f.label} className="flex items-center justify-between gap-2 font-mono-tech text-[11px]">
-                    <span className="whitespace-nowrap" style={{ color: "var(--text-secondary)" }}>{f.label}</span>
+                    <span className="whitespace-nowrap" style={{ color: "var(--text-2)" }}>{f.label}</span>
                     <span
                       className="shrink-0 whitespace-nowrap"
                       style={{
                         color:
                           f.level === "high"
-                            ? "var(--danger)"
+                            ? "var(--bad)"
                             : f.level === "warn"
                               ? "var(--accent)"
-                              : "var(--signal)",
+                              : "var(--ok)",
                       }}
                     >
                       {f.impact}
@@ -364,7 +354,7 @@ export function LiveModelSandbox() {
               href="https://fake-profile-detection-using-m-krudhceug2t9vqbvb9uebu.streamlit.app/"
               target="_blank"
               rel="noreferrer"
-              className="btn-outline inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 font-mono-tech text-[11px] font-medium"
+              className="hw-btn inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-3 py-2 font-mono-tech text-[11px] font-medium"
             >
               Launch 250-tree RF App <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
@@ -379,7 +369,7 @@ export function LiveModelSandbox() {
                   key={idx}
                   type="button"
                   onClick={() => setText(sample.text)}
-                  className="btn-outline rounded-md px-2.5 py-1 font-mono-tech text-[10.5px]"
+                  className="hw-btn px-2.5 py-1 font-mono-tech text-[10.5px]"
                 >
                   {sample.lang} #{idx + 1}
                 </button>
@@ -393,36 +383,36 @@ export function LiveModelSandbox() {
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Type a complaint in English, Hinglish, or Hindi..."
-              className="w-full rounded-xl border p-3.5 text-sm leading-relaxed outline-none transition-colors focus:border-[var(--accent)]"
+              className="w-full border p-3 text-sm leading-relaxed outline-none transition-colors focus:border-[var(--accent)]"
               style={{
-                backgroundColor: "var(--bg-elevated)",
-                borderColor: "var(--border)",
+                backgroundColor: "var(--bg-inset)",
+                borderColor: "var(--rule)",
                 color: "var(--text)",
               }}
             />
 
-            <p className="font-mono-tech text-[10.5px]" style={{ color: "var(--text-muted)" }}>
-              * Client-side triage preview. Full TF-IDF/NMF clustering + BYOK Gemini/OpenAI briefing runs live on Streamlit.
+            <p className="font-mono-tech text-[10px]" style={{ color: "var(--text-3)" }}>
+              NOTE: Client-side triage preview. Full TF-IDF/NMF clustering + BYOK Gemini/OpenAI briefing runs on Streamlit.
             </p>
           </div>
 
           <div
-            className="flex flex-col justify-between gap-4 rounded-xl border p-4"
-            style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border)" }}
+            className="flex min-w-0 flex-col justify-between gap-4 border p-4"
+            style={{ backgroundColor: "var(--bg-inset)", borderColor: "var(--rule)" }}
           >
-            <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-lg border p-3" style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}>
-                <div className="font-mono-tech text-[9.5px] uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
-                  Sentiment
+            <div className="grid grid-cols-2 gap-px" style={{ backgroundColor: "var(--rule)" }}>
+              <div className="p-3" style={{ backgroundColor: "var(--bg-panel)" }}>
+                <div className="font-mono-tech text-[9.5px] uppercase tracking-wider" style={{ color: "var(--text-3)" }}>
+                  SENTIMENT
                 </div>
                 <div
                   className="mt-1 font-mono-tech text-sm font-semibold"
                   style={{
                     color:
                       nlpResult.sentiment === "Negative"
-                        ? "var(--danger)"
+                        ? "var(--bad)"
                         : nlpResult.sentiment === "Positive"
-                          ? "var(--signal)"
+                          ? "var(--ok)"
                           : "var(--text)",
                   }}
                 >
@@ -430,31 +420,31 @@ export function LiveModelSandbox() {
                 </div>
               </div>
 
-              <div className="rounded-lg border p-3" style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}>
-                <div className="font-mono-tech text-[9.5px] uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
-                  Priority SLA
+              <div className="p-3" style={{ backgroundColor: "var(--bg-panel)" }}>
+                <div className="font-mono-tech text-[9.5px] uppercase tracking-wider" style={{ color: "var(--text-3)" }}>
+                  SLA TIER
                 </div>
                 <div className="mt-1 font-mono-tech text-sm font-semibold" style={{ color: "var(--accent)" }}>
                   {nlpResult.sla}
                 </div>
               </div>
 
-              <div className="col-span-2 rounded-lg border p-3" style={{ borderColor: "var(--border)", backgroundColor: "var(--surface)" }}>
-                <div className="font-mono-tech text-[9.5px] uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
-                  Department &amp; Signal Tokens
+              <div className="col-span-2 p-3" style={{ backgroundColor: "var(--bg-panel)" }}>
+                <div className="font-mono-tech text-[9.5px] uppercase tracking-wider" style={{ color: "var(--text-3)" }}>
+                  ROUTING &amp; SIGNALS
                 </div>
-                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <span className="font-mono-tech text-xs font-medium">{nlpResult.department}</span>
                   {nlpResult.hasNegation && (
-                    <span className="rounded px-1.5 py-0.5 font-mono-tech text-[9.5px]" style={{ backgroundColor: "var(--accent-soft)", color: "var(--accent)" }}>
+                    <span className="border px-1.5 py-0.5 font-mono-tech text-[9.5px]" style={{ borderColor: "var(--accent)", color: "var(--accent)", backgroundColor: "var(--accent-dim)" }}>
                       negation-aware
                     </span>
                   )}
                   {nlpResult.tokens.slice(0, 4).map((tok) => (
                     <span
                       key={tok}
-                      className="rounded border px-1.5 py-0.5 font-mono-tech text-[10px]"
-                      style={{ borderColor: "var(--border-strong)", color: "var(--text-secondary)" }}
+                      className="border px-1.5 py-0.5 font-mono-tech text-[10px]"
+                      style={{ borderColor: "var(--rule-strong)", color: "var(--text-2)" }}
                     >
                       {tok}
                     </span>
@@ -467,7 +457,7 @@ export function LiveModelSandbox() {
               href="https://public-feedback-analysis-system-for-smart-co74qyjmthl4hehefmzc.streamlit.app/"
               target="_blank"
               rel="noreferrer"
-              className="btn-outline inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 font-mono-tech text-[11px] font-medium"
+              className="hw-btn inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-3 py-2 font-mono-tech text-[11px] font-medium"
             >
               Launch Civic NLP App <ArrowUpRight className="h-3.5 w-3.5" />
             </a>

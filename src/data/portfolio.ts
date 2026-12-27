@@ -123,7 +123,7 @@ export const MORE_PROJECTS: CompactProjectItem[] = [
 export const SKILL_GROUPS = [
   {
     title: "Languages",
-    items: ["Python", "C++", "Java", "C", "JavaScript", "TypeScript", "SQL"],
+    items: ["Python", "C++", "Java", "JavaScript", "TypeScript", "SQL"],
   },
   {
     title: "ML, NLP & Data",
@@ -131,7 +131,6 @@ export const SKILL_GROUPS = [
       "scikit-learn",
       "Pandas",
       "NumPy",
-      "Matplotlib",
       "NLTK",
       "TF-IDF / NMF",
       "Explainable AI",
@@ -140,7 +139,6 @@ export const SKILL_GROUPS = [
   {
     title: "Web & App Systems",
     items: [
-      "Flask",
       "Streamlit",
       "React",
       "HTML / CSS",
@@ -155,10 +153,9 @@ export const SKILL_GROUPS = [
       "Git & GitHub",
       "GitHub Actions CI",
       "pytest",
-      "Jupyter / Colab",
-      "Power BI",
-      "MySQL",
+      "Jupyter Notebook",
       "VS Code",
+      "MySQL",
       "OOP & DSA",
     ],
   },
@@ -292,7 +289,7 @@ export const EDUCATION = [
     school: "Lovely Professional University, Punjab",
     degree: "B.Tech in Computer Science & Engineering (AI & ML)",
     period: "Sep 2023 – Present",
-    score: "CGPA: 6.80",
+    score: "CGPA: 6.76",
     location: "Jalandhar, Punjab",
   },
   {
