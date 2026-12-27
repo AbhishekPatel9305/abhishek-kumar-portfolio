@@ -410,12 +410,11 @@ export function App() {
 
                   <a
                     href={PROFILE.resumePdf}
-                    target="_blank"
-                    rel="noreferrer"
+                    download="Abhishek_Kumar_CV.pdf"
                     className="btn-outline inline-flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-[13px] font-medium"
                   >
                     <Download className="h-4 w-4" style={{ color: "var(--accent)" }} />
-                    <span>Resume</span>
+                    <span>Download CV</span>
                   </a>
 
                   <a
