@@ -113,6 +113,7 @@ body {
 /* Smooth project row spotlight hover */
 .work-row {
   position: relative;
+  overflow: hidden;
   border-top: 1px solid var(--line);
   transition: background-color 280ms ease;
 }
@@ -132,14 +133,39 @@ body {
   transform: scaleY(0);
   transform-origin: top;
   transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+}
+
+.work-row::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 77, 0, 0.085),
+    transparent 65%
+  );
+  transition: opacity 280ms ease;
+  z-index: 0;
+}
+
+.work-row > * {
+  position: relative;
+  z-index: 1;
 }
 
 .work-row:hover {
-  background-color: rgba(242, 240, 235, 0.025);
+  background-color: rgba(242, 240, 235, 0.02);
 }
 
 .work-row:hover::before {
   transform: scaleY(1);
+}
+
+.work-row:hover::after {
+  opacity: 1;
 }
 
 /* Scroll reveal */

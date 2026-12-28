@@ -1,8 +1,9 @@
 import { ArrowUpRight, Check, Copy, Play } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { type PointerEvent, useCallback, useEffect, useState } from "react";
 import { CustomCursor } from "./components/CustomCursor";
 import { InteractiveField } from "./components/InteractiveField";
 import { type DemoKind, LiveDemoModal } from "./components/LiveDemoModal";
+import { Magnetic } from "./components/Magnetic";
 import {
   CERTIFICATIONS,
   EDUCATION,
@@ -86,6 +87,12 @@ export function App() {
     window.setTimeout(() => setCopied(false), 2000);
   }, []);
 
+  const handleRowSpotlight = useCallback((e: PointerEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
+  }, []);
+
   const visibleCerts = showExtraCerts
     ? CERTIFICATIONS
     : CERTIFICATIONS.filter((c) => c.onResume);
@@ -121,14 +128,16 @@ export function App() {
             <a href="#credentials" className="ink-link hidden md:inline-flex">Skills &amp; Certs</a>
             <a href="#education" className="ink-link hidden sm:inline-flex">Education</a>
             <a href="#contact" className="ink-link hidden sm:inline-flex">Contact</a>
-            <a
-              href={PROFILE.resumePdf}
-              download="Abhishek_Kumar_CV.pdf"
-              className="rounded-full border px-4 py-1.5 text-xs font-medium transition-colors hover:border-[var(--accent)]"
-              style={{ borderColor: "var(--line-strong)", color: "var(--ink)" }}
-            >
-              Resume
-            </a>
+            <Magnetic>
+              <a
+                href={PROFILE.resumePdf}
+                download="Abhishek_Kumar_CV.pdf"
+                className="inline-block rounded-full border px-4 py-1.5 text-xs font-medium transition-colors hover:border-[var(--accent)]"
+                style={{ borderColor: "var(--line-strong)", color: "var(--ink)" }}
+              >
+                Resume
+              </a>
+            </Magnetic>
           </nav>
         </div>
       </header>
@@ -172,23 +181,27 @@ export function App() {
                 </p>
 
                 <div className="hero-rise-3 mt-10 flex flex-wrap items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={copyEmail}
-                    className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-transform hover:scale-[1.02] active:scale-[0.99]"
-                    style={{ backgroundColor: "var(--ink)", color: "var(--bg)" }}
-                  >
-                    {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                    <span>{copied ? "Email copied" : "Email me"}</span>
-                  </button>
+                  <Magnetic>
+                    <button
+                      type="button"
+                      onClick={copyEmail}
+                      className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-opacity hover:opacity-95"
+                      style={{ backgroundColor: "var(--ink)", color: "var(--bg)" }}
+                    >
+                      {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                      <span>{copied ? "Email copied" : "Email me"}</span>
+                    </button>
+                  </Magnetic>
 
-                  <a
-                    href="#projects"
-                    className="inline-flex items-center gap-1.5 rounded-full border px-6 py-3 text-sm font-medium transition-colors hover:border-[var(--accent)]"
-                    style={{ borderColor: "var(--line-strong)", color: "var(--ink)" }}
-                  >
-                    See projects
-                  </a>
+                  <Magnetic>
+                    <a
+                      href="#projects"
+                      className="inline-flex items-center gap-1.5 rounded-full border px-6 py-3 text-sm font-medium transition-colors hover:border-[var(--accent)]"
+                      style={{ borderColor: "var(--line-strong)", color: "var(--ink)" }}
+                    >
+                      See projects
+                    </a>
+                  </Magnetic>
 
                   <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pl-1 text-sm">
                     <a href={PROFILE.phoneHref} className="ink-link font-mono-meta text-xs">
@@ -262,6 +275,7 @@ export function App() {
             {FEATURED_PROJECTS.map((project) => (
               <article
                 key={project.id}
+                onPointerMove={handleRowSpotlight}
                 className="work-row reveal group px-2 py-9 sm:px-5 sm:py-11"
               >
                 <div className="grid gap-6 lg:grid-cols-[72px_minmax(0,0.95fr)_minmax(0,1.2fr)_auto] lg:items-start lg:gap-10">
@@ -502,6 +516,7 @@ export function App() {
               {EDUCATION.map((edu) => (
                 <div
                   key={edu.school + edu.degree}
+                  onPointerMove={handleRowSpotlight}
                   className="work-row grid gap-2 px-2 py-7 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] sm:items-baseline sm:gap-6 sm:px-4"
                 >
                   <div>
@@ -539,26 +554,28 @@ export function App() {
               >
                 {PROFILE.location} · {PROFILE.phone}
               </p>
-              <button
-                type="button"
-                onClick={copyEmail}
-                className="group mt-5 block text-left"
-              >
-                <span className="font-display block text-[clamp(3.4rem,10vw,8.8rem)] font-extrabold leading-[0.9] tracking-[-0.045em] transition-colors duration-300 group-hover:text-[var(--accent)]">
-                  Let&apos;s talk.
-                </span>
-                <span
-                  className="mt-5 inline-flex items-center gap-2.5 text-base transition-colors group-hover:text-[var(--ink)] sm:text-xl"
-                  style={{ color: "var(--ink-2)" }}
+              <Magnetic strength={0.08}>
+                <button
+                  type="button"
+                  onClick={copyEmail}
+                  className="group mt-5 block text-left"
                 >
-                  {copied ? (
-                    <Check className="h-4 w-4" style={{ color: "var(--ok)" }} />
-                  ) : (
-                    <Copy className="h-4 w-4" />
-                  )}
-                  {copied ? "Copied to clipboard" : PROFILE.email}
-                </span>
-              </button>
+                  <span className="font-display block text-[clamp(3.4rem,10vw,8.8rem)] font-extrabold leading-[0.9] tracking-[-0.045em] transition-colors duration-300 group-hover:text-[var(--accent)]">
+                    Let&apos;s talk.
+                  </span>
+                  <span
+                    className="mt-5 inline-flex items-center gap-2.5 text-base transition-colors group-hover:text-[var(--ink)] sm:text-xl"
+                    style={{ color: "var(--ink-2)" }}
+                  >
+                    {copied ? (
+                      <Check className="h-4 w-4" style={{ color: "var(--ok)" }} />
+                    ) : (
+                      <Copy className="h-4 w-4" />
+                    )}
+                    {copied ? "Copied to clipboard" : PROFILE.email}
+                  </span>
+                </button>
+              </Magnetic>
             </div>
           </div>
         </section>
