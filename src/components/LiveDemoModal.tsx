@@ -79,7 +79,8 @@ function analyzeCivicText(input: string) {
       negScore += 1;
     }
   }
-  const hasNegation = negations.some((n) => lower.includes(n));
+  const isBenignNo = /\bno\s+(problem|problems|issue|issues|complaint|complaints|worries|trouble)\b/.test(lower);
+  const hasNegation = negations.some((n) => lower.includes(n)) && !isBenignNo;
   const posHits = positives.filter((w) => lower.includes(w));
 
   let sentiment: "Negative" | "Positive" | "Neutral" = "Neutral";
@@ -152,7 +153,7 @@ export function LiveDemoModal({ demo, onClose }: LiveDemoModalProps) {
       aria-label={demo === "fraud" ? "Fake Profile Detection Demo" : "Smart City NLP Demo"}
     >
       <div
-        className="modal-panel relative w-full max-w-2xl rounded-2xl border p-6 sm:p-8"
+        className="modal-panel relative max-h-[90svh] w-full max-w-2xl overflow-y-auto rounded-2xl border p-6 sm:p-8"
         style={{ backgroundColor: "var(--surface)", borderColor: "var(--line-strong)" }}
         onClick={(e) => e.stopPropagation()}
       >

@@ -414,11 +414,11 @@ export function App() {
                 Technical Skills
               </h2>
 
-              <div className="mt-10 divide-y" style={{ borderColor: "var(--line)" }}>
+              <div className="mt-10 border-t" style={{ borderColor: "var(--line)" }}>
                 {SKILL_GROUPS.map((group) => (
                   <div
                     key={group.label}
-                    className="py-4"
+                    className="border-b py-4"
                     style={{ borderColor: "var(--line)" }}
                   >
                     <div

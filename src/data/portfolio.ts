@@ -10,7 +10,7 @@ export const PROFILE = {
   github: "https://github.com/AbhishekPatel9305",
   linkedin: "https://www.linkedin.com/in/abhishekkumar9305/",
   photo: "/assets/abhishek-profile.jpeg",
-  resumePdf: "/assets/resume.pdf",
+  resumePdf: "/assets/resume.pdf?v=2026-12-28",
 };
 
 export interface ProjectItem {

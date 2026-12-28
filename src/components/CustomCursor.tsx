@@ -38,8 +38,6 @@ export function CustomCursor() {
         ry = ty;
         setVisibility(true);
       }
-      dot.style.transform = `translate3d(${tx}px, ${ty}px, 0) translate(-50%, -50%)`;
-
       const target = e.target as HTMLElement | null;
       const interactive = Boolean(target?.closest("a, button, [data-cursor], input, textarea"));
       if (interactive !== expanded) {
@@ -47,8 +45,8 @@ export function CustomCursor() {
         ring.style.width = expanded ? "48px" : "28px";
         ring.style.height = expanded ? "48px" : "28px";
         ring.style.borderColor = expanded ? "rgba(255, 77, 0, 0.9)" : "rgba(242, 240, 235, 0.45)";
-        dot.style.transform = `translate3d(${tx}px, ${ty}px, 0) translate(-50%, -50%) scale(${expanded ? 0.5 : 1})`;
       }
+      dot.style.transform = `translate3d(${tx}px, ${ty}px, 0) translate(-50%, -50%) scale(${expanded ? 0.5 : 1})`;
     };
 
     const onLeave = () => {
